@@ -1,8 +1,7 @@
 package vn.rikkei.cinemabox.customer;
 
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -11,6 +10,9 @@ import vn.rikkei.cinemabox.common.BadRequestException;
 import vn.rikkei.cinemabox.common.DuplicateResourceException;
 import vn.rikkei.cinemabox.common.PageResponse;
 import vn.rikkei.cinemabox.common.ResourceNotFoundException;
+
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @Transactional(readOnly = true)
@@ -51,15 +53,20 @@ public class CustomerService {
         return CustomerResponse.from(c);
     }
 
-    public PageResponse<CustomerResponse> list(int page, int size) {
+    public PageResponse<CustomerResponse> list(int page, int size, String memberLevel) {
         if (page < 0) {
             throw new BadRequestException("page phải >= 0");
         }
         if (size < 1 || size > MAX_SIZE) {
             throw new BadRequestException("size phải từ 1 đến " + MAX_SIZE);
         }
-        return PageResponse.from(
-                customerRepository.findAll(PageRequest.of(page, size, Sort.by("id").ascending()))
-                        .map(CustomerResponse::from));
+        if (memberLevel != null && !memberLevel.equals("STANDARD") && !memberLevel.equals("GOLD")) {
+            throw new BadRequestException("memberLevel chỉ nhận STANDARD hoặc GOLD");
+        }
+        PageRequest pr = PageRequest.of(page, size, Sort.by("id").ascending());
+        Page<Customer> result = memberLevel == null
+                ? customerRepository.findAll(pr)
+                : customerRepository.findByMemberLevel(memberLevel, pr);
+        return PageResponse.from(result.map(CustomerResponse::from));
     }
 }
