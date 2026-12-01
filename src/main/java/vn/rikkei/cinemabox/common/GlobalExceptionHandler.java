@@ -11,10 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/**
- * Xử lý lỗi tập trung: chuyển exception thành ApiError.
- * Muốn thêm loại lỗi mới: thêm một phương thức @ExceptionHandler và gọi build(...).
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

@@ -1,11 +1,10 @@
 package vn.rikkei.cinemabox.movie;
 
+import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.rikkei.cinemabox.common.ResourceNotFoundException;
-
-import java.util.List;
 
 /**
  * Mẫu tầng service: đọc dữ liệu trong transaction và chuyển sang DTO ngay tại đây
